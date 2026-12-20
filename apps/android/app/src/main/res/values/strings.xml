@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pocket Agents</string>
+    <string name="tagline">Coding agents, running on this phone.</string>
+    <string name="unofficial">Unofficial fork of the open-source T3 Code. Not affiliated with T3 Tools, Inc.</string>
+
+    <string name="action_start">Start server</string>
+    <string name="action_pair">Pair this app</string>
+    <string name="action_paste">Paste pairing link</string>
+    <string name="action_address">Server address</string>
+    <string name="action_open_termux">Open Termux</string>
+    <string name="action_guide">Setup guide</string>
+    <string name="action_stop">Stop server</string>
+    <string name="action_continue">Open agents</string>
+
+    <string name="status_probing">Looking for the agent server…</string>
+    <string name="status_starting">Starting the agent server in Termux… The first start can take a minute.</string>
+    <string name="status_pairing">Pairing with the server…</string>
+    <string name="status_not_running">The agent server isn\'t running.</string>
+    <string name="status_remote_down">Can\'t reach %1$s.</string>
+    <string name="status_start_failed">The server didn\'t come up in time.</string>
+    <string name="status_lost">Lost the connection to the agent server.</string>
+    <string name="status_pair_failed">Couldn\'t get a pairing code from the server.</string>
+    <string name="status_ready">The agent server is running.</string>
+    <string name="status_stopped">Server stopped.</string>
+
+    <string name="detail_no_termux">Install Termux (from F-Droid or GitHub, not the Play Store build), then run the one-line installer from the setup guide.</string>
+    <string name="detail_permission">Allow Pocket Agents to run commands in Termux so it can start the server for you.</string>
+    <string name="detail_permission_denied">Without the Termux permission, start the server yourself in Termux with ~/.pocket-agents/start.sh, then tap Pair or paste a pairing link.</string>
+    <string name="detail_start_failed">Open Termux and check ~/.pocket-agents/server.log. If this is a fresh phone, run the installer from the setup guide first.</string>
+    <string name="detail_external_apps">If nothing happens, make sure ~/.termux/termux.properties contains allow-external-apps = true (the installer sets it).</string>
+
+    <string name="paste_title">Pairing link</string>
+    <string name="paste_hint">http://127.0.0.1:3773/pair#token=…</string>
+    <string name="paste_help">Run `t3 pair` or `t3 auth pairing create` on the server and paste the link or token here. Links from another machine connect this app to that machine instead.</string>
+    <string name="paste_invalid">That doesn\'t look like a pairing link or token.</string>
+    <string name="address_title">Server address</string>
+    <string name="address_help">Use http://127.0.0.1:3773 for the server on this phone, or the address of a machine on your LAN or tailnet.</string>
+    <string name="address_invalid">Enter an http:// or https:// address.</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="no_app_for_link">No app can open this link.</string>
+
+    <string name="shortcut_server_short">Server</string>
+    <string name="shortcut_server_long">Server and pairing</string>
+    <string name="shortcut_pair_short">Pair again</string>
+    <string name="shortcut_pair_long">Pair this app again</string>
+    <string name="shortcut_restart_short">Restart</string>
+    <string name="shortcut_restart_long">Restart the agent server</string>
+</resources>

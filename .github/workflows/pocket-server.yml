@@ -1,0 +1,96 @@
+name: Phone server (linux-arm64)
+
+# Builds the agent server (`t3` CLI + web client) from this fork's source for a phone running a
+# proot Ubuntu, using the same steps as upstream's release-desktop.yml CLI archive. The Termux
+# installer picks the newest release with a t3-*-linux-arm64.tar.gz asset.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/server/**"
+      - "apps/web/**"
+      - "packages/**"
+      - "apps/android/branding/**"
+      - "apps/android/scripts/rebrand-web.sh"
+      - ".github/workflows/pocket-server.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phone-server
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build linux-arm64 CLI archive
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Resolve version
+        id: v
+        run: echo "version=$(jq -r .version apps/server/package.json)-pocket.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup dependencies
+        uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --filter=t3... --filter=@t3tools/web... --filter=@t3tools/scripts...
+
+      - name: Align package versions
+        run: node scripts/update-release-package-versions.ts "${{ steps.v.outputs.version }}"
+
+      - name: Rebrand the web client
+        run: bash apps/android/scripts/rebrand-web.sh
+
+      - name: Build server and web client
+        env:
+          T3CODE_TELEMETRY_CHANNEL: dev
+        run: vp run --filter t3 build
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build resource monitor
+        run: cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml
+
+      - name: Build CLI single-executable
+        env:
+          T3CODE_TELEMETRY_CHANNEL: dev
+        run: node apps/server/scripts/cli.ts build-exe --verbose
+
+      - name: Install patchelf
+        run: command -v patchelf || { sudo apt-get update && sudo apt-get install -y patchelf; }
+
+      - name: Build CLI archive
+        run: |
+          mkdir -p "$RUNNER_TEMP/rm/linux-arm64"
+          cp native/resource-monitor/target/release/t3-resource-monitor "$RUNNER_TEMP/rm/linux-arm64/"
+          node scripts/build-cli-archive.ts \
+            --platform linux --arch arm64 \
+            --version "${{ steps.v.outputs.version }}" \
+            --resource-monitor-dir "$RUNNER_TEMP/rm" \
+            --output-dir release-cli
+          ls -la release-cli
+
+      - name: Smoke-test CLI archive
+        run: node scripts/smoke-cli-archive.ts --archive release-cli/t3-*.tar.gz --expect-version "${{ steps.v.outputs.version }}"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          cd release-cli
+          [ -f SHA256SUMS ] || sha256sum t3-*.tar.gz > SHA256SUMS
+          gh release create "v${VERSION}" t3-*.tar.gz SHA256SUMS \
+            --title "Phone server ${VERSION}" \
+            --notes "Agent server for Pocket Agents (linux-arm64, for proot Ubuntu in Termux), built from ${GITHUB_SHA::7}. The Termux installer picks this up automatically." \
+            --target "$GITHUB_SHA" --prerelease

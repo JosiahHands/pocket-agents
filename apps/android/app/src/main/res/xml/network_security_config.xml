@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The agent server runs on this phone (127.0.0.1) or on a machine on your LAN/tailnet,
+     both over plain HTTP, exactly like the T3 Code web client. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

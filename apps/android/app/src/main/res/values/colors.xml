@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="on_surface">#FF16161D</color>
+    <color name="on_surface_muted">#FF5D5D6B</color>
+    <color name="accent">#FF4F46E5</color>
+    <color name="on_accent">#FFFFFFFF</color>
+    <color name="outline">#1F16161D</color>
+    <color name="icon_bg_start">#FF1E1B4B</color>
+    <color name="icon_bg_end">#FF4F46E5</color>
+</resources>

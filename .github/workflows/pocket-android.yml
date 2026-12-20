@@ -1,0 +1,82 @@
+name: Android app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/android/**"
+      - ".github/workflows/pocket-android.yml"
+  pull_request:
+    paths:
+      - "apps/android/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            apps/android
+            .github
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Load the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.POCKET_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+            echo "POCKET_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::POCKET_KEYSTORE_B64 is not set; the APK is signed with a throwaway debug key and won't update in place."
+          fi
+
+      - name: Build
+        working-directory: apps/android
+        env:
+          POCKET_KEYSTORE_PASSWORD: ${{ secrets.POCKET_KEYSTORE_PASSWORD }}
+          POCKET_KEY_PASSWORD: ${{ secrets.POCKET_KEYSTORE_PASSWORD }}
+          POCKET_KEY_ALIAS: pocket
+          POCKET_VERSION_CODE: ${{ github.run_number }}
+          POCKET_VERSION_NAME: 0.1.${{ github.run_number }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Stage APK
+        run: cp apps/android/app/build/outputs/apk/release/app-release.apk PocketAgents.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PocketAgents-apk
+          path: PocketAgents.apk
+
+      - name: Publish to the android-latest release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Install **PocketAgents.apk** on your phone, then follow the [setup guide](https://github.com/${GITHUB_REPOSITORY}#install-on-your-pixel). Build 0.1.${GITHUB_RUN_NUMBER} from ${GITHUB_SHA::7}."
+          if ! gh release view android-latest >/dev/null 2>&1; then
+            gh release create android-latest --title "Pocket Agents for Android" --notes "$notes" --target "$GITHUB_SHA" --latest
+          else
+            gh release edit android-latest --notes "$notes"
+          fi
+          gh release upload android-latest PocketAgents.apk --clobber

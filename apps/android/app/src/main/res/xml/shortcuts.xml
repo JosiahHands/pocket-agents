@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="server"
+        android:shortcutShortLabel="@string/shortcut_server_short"
+        android:shortcutLongLabel="@string/shortcut_server_long">
+        <intent
+            android:action="dev.pocketagents.app.action.SERVER_PANEL"
+            android:targetClass="dev.pocketagents.app.MainActivity"
+            android:targetPackage="dev.pocketagents.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="repair"
+        android:shortcutShortLabel="@string/shortcut_pair_short"
+        android:shortcutLongLabel="@string/shortcut_pair_long">
+        <intent
+            android:action="dev.pocketagents.app.action.PAIR"
+            android:targetClass="dev.pocketagents.app.MainActivity"
+            android:targetPackage="dev.pocketagents.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="restart"
+        android:shortcutShortLabel="@string/shortcut_restart_short"
+        android:shortcutLongLabel="@string/shortcut_restart_long">
+        <intent
+            android:action="dev.pocketagents.app.action.RESTART"
+            android:targetClass="dev.pocketagents.app.MainActivity"
+            android:targetPackage="dev.pocketagents.app" />
+    </shortcut>
+</shortcuts>
